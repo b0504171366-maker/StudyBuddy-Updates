@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src blob:; worker-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>StudyBuddy · מקליט אישי</title>
+<style>
+:root{color-scheme:light;--fg:#13353b;--muted:#42606a;--brand:#006a60;--paper:#fff;--edge:#cee0dd;--mint:#e1f6ee;--dark:#103c3e;--red:#a31535}
+*{box-sizing:border-box}body{margin:0;background:#f3f8f8;color:var(--fg);font:1rem/1.54 Arial,"Segoe UI",sans-serif}
+button,textarea,input,select{font:inherit;color:inherit}button,a,select{touch-action:manipulation}button,select,.pick,.link{min-height:46px;border-radius:12px;border:1px solid #adcac7;background:white;color:var(--brand);padding:.57rem 1rem;transition:background .15s;cursor:pointer;font-weight:700;text-align:center}
+button:hover:not(:disabled),.pick:hover,.link:hover {background:#def5ef}
+button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #e08812;outline-offset:4px}
+.main,.link{background:var(--brand);border-color:var(--brand);color:white}.main:hover:not(:disabled),.link:hover{background:#004f49}
+.stop,.stop:hover:not(:disabled){background:var(--red);color:white;border-color:var(--red)}
+.hide,[hidden]{display:none!important}.pick,.link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}a{color:var(--brand)}svg{width:1.35em;height:1.35em;vertical-align:middle;flex:none}
+main{width:min(810px,94%);margin:0 auto;padding:1.3rem 0 3rem}header,.bar,.buttons,.twins,.title{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}header{margin-bottom:1.8rem}
+.brand{display:flex;align-items:center;gap:.55rem;letter-spacing:-.045em;font-size:1.5rem;font-weight:800;direction:ltr}
+.brand svg{color:white;background:var(--brand);border-radius:10px;padding:6px;width:40px;height:40px}header small{display:flex;gap:.4rem;align-items:center}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.3;letter-spacing:-.02em}h2{font-size:1.25rem}h3{font-size:1.12rem}
+small{font-size:.92rem;color:var(--muted)}p{color:var(--muted)}
+.box,.panel,.take{border-radius:21px;background:var(--paper);border:1px solid var(--edge);padding:clamp(1rem,3.5vw,1.6rem);margin:1.05rem 0;box-shadow:0 5px 20px #29454606}
+.stack{display:grid;gap:.8rem;grid-template-columns:minmax(0,1fr)}
+.face{background:linear-gradient(120deg,#0b6b5d,#103c3e 78%);border-radius:20px;padding:1.75rem clamp(1rem,4vw,2rem);color:white;box-shadow:0 8px 24px #1d594325}
+.face p,.face small{color:#d6f7ed}.clock{direction:ltr;font:700 clamp(2.6rem,7vw,4.2rem)/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:.012em;font-variant-numeric:tabular-nums}
+.lamp{width:12px;height:12px;background:#8ce2c8;display:inline-block;border-radius:100%;margin-inline-end:.5rem}
+.lamp.live{background:#ff9286;box-shadow:0 0 0 5px #fff3}.lamp.hold{background:#ffd376}
+.row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+.buttons>*{flex:1 1 9rem}.buttons .main,.buttons .stop{min-height:55px;font-size:1.13rem}
+button.rec:before{content:"";display:inline-block;border:2px solid white;background:white;border-radius:100%;height:11px;width:11px;vertical-align:-1px;margin-inline-end:.6rem}
+.gauge{display:block;height:10px;background:#ffffff36;border-radius:2em;overflow:hidden}.gauge i{height:100%;display:block;background:#99f1d1;transition:width .08s;width:0}
+#meterLabel{font-size:.96rem;min-height:1.4em}.lead{margin:.45rem 0 1.25rem}
+.notice{padding:1rem;background:#fff5dd;border:1px solid #f0d4a7;border-radius:14px;color:#693c0e;overflow-wrap:anywhere}
+select{background-color:white;min-width:0;max-width:100%;text-align:start;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#15524b 50%),linear-gradient(135deg,#15524b 50%,transparent 50%);background-position:14px 53%,19px 53%;background-size:5px 5px;background-repeat:no-repeat;padding-inline-end:2.2rem}
+audio{width:100%;max-width:100%;height:48px;direction:ltr}button.clean{border-color:transparent;font-size:.94rem;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
+summary{font-weight:bold;color:#0d5b57;cursor:pointer;font-size:1.05rem}details[open]>summary{margin-bottom:.8rem}
+textarea{display:block;width:100%;padding:1rem;border-radius:13px;min-height:175px;border:1px solid #9abfba;line-height:1.62;resize:vertical;background:white}
+input[type=checkbox]{inline-size:21px;block-size:21px;flex:none;accent-color:var(--brand)}
+label.check{display:flex;align-items:flex-start;gap:.65rem;background:#eff8f5;padding:.8rem;border-radius:12px}
+progress{width:100%;accent-color:var(--brand)}.take{border-inline-start:5px solid var(--brand)}.take.practice{border-inline-start-color:#6551b5}
+.tag{border-radius:2rem;padding:.28rem .72rem;color:#18534e;background:var(--mint);font-weight:bold;font-size:.92rem}.practice .tag{color:#48338d;background:#f0ebff}
+#takes:empty,#takes:empty+h2{display:none}
+footer{border-top:1px solid var(--edge);padding-top:1rem;font-size:.93rem;color:var(--muted);line-height:1.7}
+#tip{position:fixed;z-index:1000;max-width:min(21rem,94vw);padding:.7rem 1rem;background:#113538;color:white;border-radius:12px;pointer-events:none;box-shadow:0 6px 25px #11353833;line-height:1.45;font-size:.96rem}
+@media(max-width:500px){header{margin-bottom:1.2rem}.buttons{gap:.55rem}.buttons>*{flex-basis:7rem}.row>*{max-width:100%}.bar,.twins{gap:.6rem}.bar select{width:100%}.clock{font-size:2.65rem}.title h2{flex-basis:100%}main{width:93%}.brand{font-size:1.3rem}header small{font-size:.88rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><main>
+<header>
+<span class="brand"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M3 12v4m5-9v14M14 3v22m6-17v12m5-9v6"/></svg>StudyBuddy</span>
+<small><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.9"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>השמע נשאר במחשב שלך</small>
+</header>
+<h1>המקליט שלי</h1>
+<p class="lead">התחילי בהקלטה קצרה. הקשיבי לעצמך ושמרי את הקובץ במחשב.</p>
+<noscript>יש לפתוח את הקובץ בדפדפן Chrome או Edge כשהרצת JavaScript פעילה.</noscript>
+<section class="box stack" aria-label="הקלטה במיקרופון">
+<div class="bar"><label for="device"><b>מיקרופון</b></label><select id="device"><option value="">ברירת המחדל של המחשב</option></select></div>
+<div class="face stack">
+<div class="twins"><div><span class="lamp" id="lamp"></span><b role="status" id="status">מוכנה להקלטה</b></div><span id="timer" class="clock">00:00</span></div>
+<div class="gauge"><i id="bar"></i></div>
+<p id="meterLabel">כשתדברי, הפס יזוז אם המיקרופון קולט קול.</p>
+</div>
+<div class="buttons"><button class="main rec" id="start" data-tip="לחצי ואשרי גישה למיקרופון. התחילי לדבר כשהשעון זז.">התחלת הקלטה</button>
+<button id="pause" data-tip="לחצי כדי לעצור לרגע. בלחיצה הבאה תוכלי להמשיך באותה הקלטה." hidden>השהיה</button>
+<button class="stop" id="stop" data-tip="לחצי לסיום. לאחר מכן תוכלי להאזין לקובץ ולשמור אותו." hidden>סיום הקלטה</button></div>
+<small id="hint">עד חמש דקות להקלטה. השאירי את הלשונית פתוחה. הקלטה רגילה פועלת גם ללא אינטרנט.</small>
+<div role="alert" class="notice" id="error" hidden></div>
+<div class="bar"><span>כבר יש לך הקלטה?</span><button id="choose" data-tip="בחרי קובץ קול במחשב. אפשר להשמיע אותו או להמיר אותו לקובץ WAV.">בחירת קובץ שמע</button><input type="file" id="file" accept="audio/*,.wav,.webm,.m4a,.mp3,.ogg,.aac" hidden></div>
+</section>
+<section aria-label="הקלטות להאזנה ולשמירה" id="takes"></section>
+<details id="script" class="panel">
+<summary>הטקסט שלי להקראה</summary>
+<div class="stack"><label for="words">אפשר להדביק טקסט ולהשאיר אותו פתוח בזמן ההקלטה.</label>
+<textarea id="words" rows="6" maxlength="3200" dir="auto" placeholder="אפשר לכתוב כאן בעברית או באנגלית…" autocomplete="off" spellcheck="false"></textarea><small id="count"></small></div>
+</details>
+
+<details class="panel"><summary>לא שומעים אותי. מה אפשר לבדוק?</summary>
+<div class="stack">
+<p>פתחי את הקובץ שהורדת ב־Chrome או ב־Edge. אם הדפדפן מבקש גישה למיקרופון, בחרי באפשרות להתיר.</p>
+<p>ב־Windows פתחי הגדרות, פרטיות ואבטחה, מיקרופון. בדקי שגישה למיקרופון וליישומי שולחן עבודה פעילה.</p>
+<p>בדקי את המיקרופון תחת הגדרות, מערכת, צליל, קלט. בחרי למעלה את אותו מיקרופון ונסי שוב.</p>
+<p>אפשר גם להקליט ביישום ״מקליט קול״ של Windows ולבחור כאן את הקובץ ששמרת.</p></div></details>
+<footer>המקליט עצמאי ואינו מגיש מטלות. שמרי את הקבצים הרצויים לפני סגירת החלון. הטקסט וההקלטות יימחקו בסגירה.</footer>
+</main><div role="tooltip" id="tip" hidden></div>
+<script>
+'use strict';
+const byId = name => document.getElementById(name);
+const studioRate = 24000;
+const secondsLabel = n => [Math.floor(n / 60),Math.floor(n % 60)].map(v => String(v).padStart(2,'0')).join(':');
+function studioFormat(mime) {
+  return ({'audio/mp4':'m4a','audio/mpeg':'mp3','audio/ogg':'ogg','audio/wav':'wav','audio/aac':'aac','audio/x-wav':'wav'})[mime.split(';')[0].toLowerCase()] || 'webm';
+}
+function studioMicIssue(err) {
+  const name = err?.name;
+  if (name === 'NotAllowedError' || name === 'SecurityError') return 'הגישה למיקרופון נחסמה. אפשרי אותה בדפדפן ובהגדרות הפרטיות של Windows. למטה תמצאי הוראות.';
+  if (name === 'NotReadableError') return 'לא ניתן לפתוח את המיקרופון. סגרי יישומים אחרים שמשתמשים בו ובחרי מיקרופון אחר.';
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'המיקרופון שנבחר אינו זמין. בדקי את החיבור ובחרי מיקרופון אחר.';
+  return 'לא ניתן להפעיל כאן את המיקרופון. פתחי את הקובץ עצמו ב־Chrome או ב־Edge, או בחרי קובץ שמע ששמרת.';
+}
+function studioWav(pcm) {
+  const n = pcm.length * 2;
+  const header = new DataView(new ArrayBuffer(44 + n));
+  header.setUint32(0,0x52494646);
+  header.setUint32(4,36+n,true);
+  header.setUint32(8,0x57415645);
+  header.setUint32(12,0x666d7420);
+  header.setUint32(16,16,true);
+  header.setUint16(20,1,true);
+  header.setUint16(22,1,true);
+  header.setUint32(24,studioRate,true);
+  header.setUint32(28,studioRate*2,true);
+  header.setUint16(32,2,true);
+  header.setUint16(34,16,true);
+  header.setUint32(36,0x64617461);
+  header.setUint32(40,n,true);
+  for(let i=0;i<pcm.length;i++){
+    const sample=Math.max(-1,Math.min(1,pcm[i]));
+    header.setInt16(44+i*2,Math.round(sample*(sample<0?32768:32767)),true);
+  }
+  return new Blob([header.buffer],{type:'audio/wav'});
+}
+function audioLevel(pcm) {
+  let max=0, squares=0;
+  for (let i=0;i<pcm.length;i++) {
+    max=Math.max(max,Math.abs(pcm[i]));
+    squares+=pcm[i]*pcm[i];
+  }
+  return {max, rms: Math.sqrt(squares / Math.max(1,pcm.length))};
+}
+async function decodePCM(file, limit = 300) {
+  let deadline;
+  const offline = new OfflineAudioContext(1,1,studioRate);
+  const work = offline.decodeAudioData(await file.arrayBuffer());
+  let result;
+  try {
+    result = await Promise.race([work,new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('timeout')),15000)})]);
+  } finally { clearTimeout(deadline); }
+  if (!result?.length || !result.numberOfChannels || result.sampleRate !== studioRate) throw Error('decode');
+  if (result.length > limit * studioRate + studioRate) throw Error('long');
+  let best = null, most = -1;
+  for(let i=0;i<result.numberOfChannels;i++) {
+    const channel=result.getChannelData(i);
+    const power=audioLevel(channel).rms;
+    if (power>most) { most=power; best=channel; }
+  }
+  if (!best) throw Error('decode');
+  return best.slice();
+}
+async function safePCM(clip) {
+  if (clip.pcm) return clip.pcm;
+  let primary;
+  try { primary = await decodePCM(clip.blob); } catch {}
+  const alt=clip.backup;
+  if(alt?.length && (!primary || audioLevel(primary).rms<.0003 || primary.length<.85*alt.length)) {
+    primary?.fill(0); return alt;
+  }
+  alt?.fill(0);
+  return primary;
+}
+// Record locally. The PCM track is an independent backup when a browser
+// rejects a codec, stalls while closing a WebM or returns an empty file.
+function studioCapture({ limit, progress, ready, fail, level, deviceId = '' }) {
+  const parts = [], samples = [];
+  const maxSamples = Math.ceil(studioRate * limit);
+  let total = 0, signal = 0;
+  let stream, context, tap, source, muted, recorder, interval, stopTimer;
+  let begin = 0, elapsed = 0, phase = 'idle', done = false, mime = '';
+  function time() {
+    return elapsed + (phase === 'recording' ? (performance.now() - begin) / 1000 : 0);
+  }
+  function release() {
+    clearInterval(interval);
+    clearTimeout(stopTimer);
+    if (tap) tap.onaudioprocess = null;
+    for (const node of [source, tap, muted]) {
+      try { node?.disconnect(); } catch {}
+    }
+    if (context) {
+      try { context.close().catch(() => {}); } catch {}
+      context = null;
+    }
+    if (recorder) {
+      recorder.ondataavailable = recorder.onerror = recorder.onstop = null;
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch {}
+    }
+    for (const track of stream?.getTracks() || []) {
+      track.onended = null;
+      try { track.stop(); } catch {}
+    }
+    stream = null;
+    samples.forEach(frame => frame.fill(0));
+    samples.length = parts.length = 0;
+  }
+  function dispose() {
+    if (done) return;
+    done = true;
+    phase = 'done';
+    release();
+  }
+  function failed(msg) {
+    if (done) return;
+    dispose();
+    fail(msg);
+  }
+  function storeFrame(event) {
+    if (done || phase !== 'recording' || total >= maxSamples) return;
+    const input = event.inputBuffer;
+    const data = input.getChannelData(0);
+    const ratio = input.sampleRate / studioRate;
+    const length = Math.min(maxSamples - total, Math.round(data.length / ratio));
+    if (!length || !Number.isFinite(length)) return;
+    const out = new Float32Array(length);
+    let energy = 0;
+    for (let i = 0; i < length; i++) {
+      const a = Math.floor(i * ratio);
+      const b = Math.min(data.length, Math.max(a + 1, Math.floor((i + 1) * ratio)));
+      let sum = 0;
+      for (let j = a; j < b; j++) sum += data[j];
+      out[i] = sum / Math.max(1, b - a);
+      energy += out[i] * out[i];
+    }
+    total += length;
+    samples.push(out);
+    const rms = Math.sqrt(energy / length);
+    if (rms > .0007) signal += length;
+    level?.(rms, signal / studioRate, time());
+  }
+  function openMeter() {
+    if (!context || !context.createScriptProcessor) return false;
+    try {
+      source = context.createMediaStreamSource(stream);
+      tap = context.createScriptProcessor(4096, 1, 1);
+      muted = context.createGain();
+      muted.gain.value = 0;
+      tap.onaudioprocess = storeFrame;
+      source.connect(tap);
+      tap.connect(muted);
+      muted.connect(context.destination);
+      return true;
+    } catch { return false; }
+  }
+  function finish() {
+    if (done) return;
+    const seconds = Math.min(limit, time());
+    const pcmLength = total / studioRate;
+    const type = parts[0]?.type || recorder?.mimeType || mime || 'audio/webm';
+    const raw = parts.length ? new Blob(parts, { type }) : null;
+    if (seconds < .3 && pcmLength < .3)
+      return failed('ההקלטה קצרה מדי. דברי אחרי שהשעון מתחיל לזוז.');
+    const hasRaw = raw?.size > 0;
+    const usable = pcmLength >= .3 && signal > 0;
+    let pcm = null;
+    if (usable) {
+      pcm = new Float32Array(total);
+      let offset = 0;
+      for (const frame of samples) { pcm.set(frame, offset); offset += frame.length; }
+    }
+    const silent = pcmLength > 1 && !signal;
+    if (!pcm && !hasRaw)
+      return failed(silent ? 'לא נשמע קול. בדקי את המיקרופון שנבחר ונסי שוב.' :
+        'לא התקבל שמע מהמיקרופון. בדקי את ההרשאה או בחרי קובץ שמע מהמחשב.');
+    // Prefer the continuous PCM track when complete. Retain the recorded
+    // container if the audio context was suspended or dropped frames.
+    const usePCM = pcm && (!hasRaw || pcmLength >= seconds * .96);
+    const clip = usePCM
+      ? { pcm, blob: studioWav(pcm), seconds: pcmLength, ext: 'wav' }
+      : { backup: pcm, blob: raw, seconds, ext: studioFormat(type), silent };
+    dispose();
+    ready(clip);
+  }
+  function stop() {
+    if (done || phase === 'stopping') return;
+    if (phase === 'idle' || phase === 'permission') return dispose();
+    elapsed = time();
+    phase = 'stopping';
+    clearInterval(interval);
+    if (!recorder || recorder.state === 'inactive') return finish();
+    // Only end input tracks after dataavailable + stop, or a bounded fallback.
+    stopTimer = setTimeout(finish, 4500);
+    try { recorder.stop(); } catch { finish(); }
+  }
+  function tick() {
+    if (done || !['recording', 'paused'].includes(phase)) return;
+    const t = time();
+    progress(t, phase, !recorder || !!(recorder.pause && recorder.resume));
+    if (t >= limit) stop();
+  }
+  async function start() {
+    if (done || phase !== 'idle') return;
+    phase = 'permission';
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    try {
+      if (Audio) {
+        context = new Audio();
+        context.resume().catch(() => {});
+      }
+    } catch { context = null; }
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw Error('no microphone');
+      const audio = { channelCount: 1, echoCancellation: true, noiseSuppression: true };
+      if (deviceId) audio.deviceId = { exact: deviceId };
+      const input = await navigator.mediaDevices.getUserMedia({ audio, video: false });
+      if (done) {
+        for (const track of input.getTracks()) track.stop();
+        return;
+      }
+      stream = input;
+      if (document.hidden) return failed('הלשונית מוסתרת. חזרי אליה והתחילי מחדש.');
+      const backup = openMeter();
+      const Recorder = window.MediaRecorder;
+      if (Recorder) {
+        for (const candidate of ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', '']) {
+          try {
+            if (candidate && !Recorder.isTypeSupported?.(candidate)) continue;
+            const rec = new Recorder(stream, candidate ? { mimeType: candidate } : {});
+            rec.ondataavailable = ({data}) => { if (!done && data?.size) parts.push(data); };
+            rec.onstop = () => { if (recorder === rec) finish(); };
+            rec.onerror = () => {
+              if (done || rec !== recorder) return;
+              if (phase === 'stopping') return;
+              if (!backup) return stop();
+              // Keep collecting real PCM instead of discarding an entire take.
+              recorder = null;
+              parts.length = 0;
+              rec.ondataavailable = rec.onerror = rec.onstop = null;
+              try { rec.stop(); } catch {}
+            };
+            rec.start(1000);
+            recorder = rec;
+            mime = candidate;
+            break;
+          } catch {}
+        }
+      }
+      if (!recorder && !backup) return failed(studioMicIssue());
+      for (const track of stream.getTracks()) track.onended = stop;
+      phase = 'recording';
+      begin = performance.now();
+      interval = setInterval(tick, 200);
+      tick();
+    } catch (err) { failed(studioMicIssue(err)); }
+  }
+  function pause() {
+    if (done) return;
+    try {
+      if (phase === 'recording') {
+        recorder?.pause();
+        elapsed = time();
+        phase = 'paused';
+        level?.(0, signal / studioRate, elapsed);
+      } else if (phase === 'paused') {
+        recorder?.resume();
+        begin = performance.now();
+        phase = 'recording';
+      }
+      tick();
+    } catch { stop(); }
+  }
+  return { start, pause, stop, dispose };
+}
+let takeNumber = 0, busy = '', recording = null, activeAI = false, activePick = null;
+const takes = new Map();
+const toast = text => { byId('error').hidden = !text; byId('error').textContent = text; };
+const status = text => { if (byId('status').textContent !== text) byId('status').textContent = text; };
+const button = (label,help,cls='') => {
+  const b = document.createElement('button');
+  b.type='button'; b.textContent=label; b.className=cls; b.dataset.tip=help;
+  return b;
+};
+function lock(kind) {
+  busy = kind;
+  const wait = kind === 'wait', live = kind === 'rec';
+  for(const id of ['start','device','choose','file'])byId(id).disabled = !!kind || activeAI;
+  byId('start').hidden = wait || live;
+  byId('pause').hidden = !live;
+  byId('stop').hidden = !(wait || live);
+  byId('stop').textContent = wait ? 'ביטול' : 'סיום הקלטה';
+  byId('stop').dataset.tip = wait ? 'לחצי לביטול הבקשה למיקרופון.' : 'סיימי את ההקלטה כדי להאזין ולשמור אותה.';
+  if (!live) { byId('lamp').className = 'lamp'; byId('bar').style.width='0%'; }
+  for (const b of document.querySelectorAll('[data-lock]')) b.disabled=!!kind || activeAI;
+  if (typeof refreshPractice === 'function') refreshPractice();
+}
+function hush(except=null) {
+  for(const a of document.querySelectorAll('audio')) if(a!==except)a.pause();
+}
+async function microphones() {
+  const box=byId('device'), chosen=box.value;
+  if(!navigator.mediaDevices?.enumerateDevices)return;
+  try {
+    const all=await navigator.mediaDevices.enumerateDevices();
+    box.replaceChildren(new Option('ברירת המחדל של המחשב',''));
+    for(const item of all)if(item.kind==='audioinput' && item.deviceId && !['default','communications'].includes(item.deviceId)){
+      box.add(new Option(item.label || 'מיקרופון '+box.options.length,item.deviceId));
+    }
+    if(Array.from(box.options).some(o=>o.value===chosen))box.value=chosen;
+  } catch {}
+}
+function removeTake(t) {
+  if (t.unsaved && !confirm('עוד לא שמרת את הקובץ. למחוק את ההקלטה הזו?'))return;
+  if(typeof releasePractice==='function')releasePractice(t);
+  t.audio.pause();t.audio.removeAttribute('src');t.audio.load();
+  URL.revokeObjectURL(t.url);
+  t.pcm?.fill(0);
+  t.node.remove();
+  takes.delete(t.id);
+  if(!takes.size){byId('timer').textContent='00:00';status('מוכנה להקלטה')}
+  lock('');
+}
+function keep(t){
+  t.id=++takeNumber;
+  t.ext=t.pcm?'wav':t.ext||studioFormat(t.blob.type);
+  if(t.pcm && !(t.blob?.type==='audio/wav' && t.blob.size===44+t.pcm.length*2))t.blob=studioWav(t.pcm);
+  t.seconds=t.pcm?t.pcm.length/studioRate:t.seconds;
+  t.url=URL.createObjectURL(t.blob);
+  t.node=document.createElement('article');
+  t.node.className='take stack'+(t.ai?' practice':'');
+  t.node.tabIndex=-1;
+  const title = t.ai?'תרגול בקול AI':t.uploaded?'קובץ מהמחשב':'הקלטה שלי';
+  const heading=document.createElement('h2');
+  heading.textContent=title+' · '+t.id;
+  const tag=document.createElement('span');
+  tag.className='tag';
+  tag.textContent=(t.seconds?secondsLabel(t.seconds)+' · ':'')+t.ext.toUpperCase();
+  const top=document.createElement('div');top.className='twins';top.append(heading,tag);
+  const audio=t.audio=document.createElement('audio');
+  audio.src=t.url;
+  audio.controls=true;
+  audio.preload='metadata';
+  audio.setAttribute('aria-label',heading.textContent);
+  audio.onplay=()=>{if(busy==='rec')audio.pause();else hush(audio)};
+  const info=document.createElement('p');
+  info.setAttribute('role','status');
+  info.textContent=t.ai?'זהו תרגול שנוצר ב־AI. בדקי את המילים ואת ההגייה.':'האזיני לפני השמירה. כל הקלטה חדשה תופיע בנפרד.';
+  if (t.pcm) {
+    const {max,rms}=audioLevel(t.pcm);
+    if(max<.007 || rms<.0004){
+      info.className='notice';
+      info.textContent='כמעט לא נקלט קול. בדקי שהמיקרופון הנכון נבחר ושמד העוצמה זז בזמן הדיבור.';
+    }
+  } else info.textContent='השמע זמין בפורמט המקורי. אפשר לשמור ולהאזין בנגן של המחשב.';
+  audio.onerror=()=>{if(takes.has(t.id))info.textContent='הדפדפן לא הצליח לנגן את הקובץ. שמרי אותו ובדקי בנגן של המחשב.'};
+  const line=document.createElement('div');line.className='row';
+  const save=document.createElement('a');
+  save.className='link';save.href=t.url;
+  save.textContent='שמירת קובץ '+t.ext.toUpperCase();
+  save.download='StudyBuddy-'+(t.ai?'AI-Practice':t.uploaded?'Audio':'Voice')+'-'+Date.now()+'-'+t.id+'.'+t.ext;
+  save.dataset.tip='לחצי כדי להוריד למחשב. תוכלי למצוא את הקובץ בתיקיית ההורדות.';
+  save.onclick=()=>{ t.unsaved=false; info.textContent='בקשת הורדה נשלחה. ודאי שהקובץ מופיע בהורדות של הדפדפן (Ctrl+J) לפני שתסגרי.'; };
+  line.append(save);
+  if('showSaveFilePicker' in window && t.ext==='wav'){
+    const saveAs=button('שמירה בשם…','בחרי בעצמך תיקייה במחשב ושם לקובץ הקול.');
+    saveAs.onclick=async()=>{
+      try {
+        const path=await window.showSaveFilePicker({suggestedName:save.download,types:[{description:'WAV',accept:{'audio/wav':['.wav']}}]});
+        const out=await path.createWritable();
+        await out.write(t.blob);await out.close();
+        t.unsaved=false;info.textContent='הקובץ נשמר במיקום שבחרת.';
+      }catch(e){if(e.name!=='AbortError')info.textContent='בחרי במקום זאת ״שמירת קובץ WAV״ ובדקי בהורדות.'}
+    };line.append(saveAs);
+  }
+  if (!t.ai && t.pcm && typeof choosePractice === 'function') {
+    const sample=button('בחירה כדגימת קול','השתמשי בקטע מהקול שלך לתרגול פרטי. תתבקשי לאשר לפני הפקה.');
+    sample.dataset.lock='';sample.onclick=()=>choosePractice(t);line.append(sample);
+  }
+  const remove=button('מחיקה','מחיקת העותק הזמני מהעמוד. קובץ ששמרת במחשב יישאר אצלך.','clean');
+  remove.dataset.lock=''; remove.onclick=()=>removeTake(t);line.append(remove);
+  t.node.append(top,audio,info,line);
+  takes.set(t.id,t);
+  byId('takes').prepend(t.node);
+  t.node.focus();
+  return t;
+}
+function resetLine(){
+  byId('timer').textContent='00:00';
+  byId('pause').textContent='השהיה';
+  byId('meterLabel').textContent='כשתדברי, הפס יזוז אם המיקרופון קולט קול.';
+}
+let askTimer;
+function failRecord(message) {
+  clearTimeout(askTimer);recording=null;lock('');status('בדקי את המיקרופון');toast(message);
+  byId('meterLabel').textContent='אפשר גם לבחור קובץ שמע שכבר שמרת במחשב.';
+  microphones();
+}
+async function finishRecord(clip) {
+  clearTimeout(askTimer);
+  recording=null; lock('encode');status('מכינה את הקובץ…');
+  try{
+    const pcm=await safePCM(clip);
+    const result=keep({pcm,blob:clip.blob,ext:clip.ext,seconds:clip.seconds,unsaved:true});
+    status('ההקלטה מוכנה');byId('timer').textContent=secondsLabel(result.seconds);
+    byId('meterLabel').textContent='אפשר להאזין ולשמור, או להקליט קטע נוסף.';
+  }catch{failRecord('השמירה הזמנית נכשלה. בדקי שהדפדפן מאפשר יצירת קבצים ונסי שוב.')}
+  finally{lock('')}
+}
+byId('start').onclick=()=>{
+  if(busy||activeAI)return;
+  if(takes.size>=8)return toast('כדי לפנות זיכרון, שמרי הקלטות והסירי מהעמוד את אלה שסיימת איתן.');
+  hush();resetLine();toast('');lock('wait');status('ממתינה לאישור המיקרופון');
+  askTimer=setTimeout(()=>{if(busy==='wait')toast('חפשי את בקשת ההרשאה ליד שורת הכתובת. אם אין בקשה, אפשר לבטל ולבדוק את הרשאת המיקרופון.')},10000);
+  recording=studioCapture({
+    limit:300,deviceId:byId('device').value,
+    progress(seconds,phase,pausable){
+      if(busy==='wait'){clearTimeout(askTimer);toast('');lock('rec');microphones();byId('stop').focus({preventScroll:true})}
+      const paused=phase==='paused';
+      byId('lamp').className=paused?'lamp hold':'lamp live';
+      byId('timer').textContent=secondsLabel(Math.min(300,seconds));
+      byId('pause').hidden=!pausable;
+      byId('pause').textContent=paused?'המשך הקלטה':'השהיה';
+      status(paused?'מושהית':'מקליטה');
+      if(paused)byId('meterLabel').textContent='הקלטה מושהית. להמשך לחצי על ״המשך הקלטה״.';
+    },
+    level(rms,voice,seconds) {
+      byId('bar').style.width=Math.min(100,Math.sqrt(rms)*215)+'%';
+      const label=voice>.25?'קול נקלט. אפשר להמשיך לדבר.':seconds>=3?'עדיין לא נקלט דיבור. בדקי שהמיקרופון אינו מושתק.':'דברי עכשיו ובדקי שהפס זז.';
+      if(byId('meterLabel').textContent!==label)byId('meterLabel').textContent=label;
+    },
+    ready:finishRecord,fail:failRecord,
+  });
+  recording.start();
+};
+function stopRecording() {
+  clearTimeout(askTimer);
+  if(busy==='wait'){recording?.dispose();recording=null;lock('');toast('');status('הבקשה בוטלה');return}
+  if(busy!=='rec')return;
+  lock('encode');status('מסיימת את ההקלטה…');recording?.stop();
+}
+byId('stop').onclick=stopRecording;
+byId('pause').onclick=()=>recording?.pause();
+byId('choose').onclick=()=>byId('file').click();
+byId('file').onchange=async e=>{
+  const file=e.target.files?.[0];e.target.value='';
+  if(!file||busy||activeAI)return;
+  hush();toast('');
+  if(file.size>36*1024*1024||file.size===0)return toast('בחרי קובץ שמע עד 36 מ״ב.');
+  lock('import');status('טוענת את הקובץ…');
+  try {
+    const pcm=await decodePCM(file);
+    const t=keep({pcm,uploaded:true,unsaved:false});
+    byId('timer').textContent=secondsLabel(t.seconds);
+    byId('meterLabel').textContent='הקובץ מוכן להאזנה ולשמירה במחשב.';
+    status('הקובץ מוכן');
+  } catch(err) {
+    status('הקובץ לא נפתח');
+    toast(err.message==='long'?'בחרי קטע של עד חמש דקות.':'הדפדפן לא פענח את השמע. נסי קובץ WAV, MP3 או WebM.');
+  } finally {lock('')}
+};
+byId('words').oninput=()=>{
+  const v=byId('words').value.trim();
+  byId('count').textContent=(v?v.split(/\s+/).length:0)+' מילים · הטקסט נשאר כאן עד סגירת העמוד';
+};
+byId('words').oninput();
+document.addEventListener('visibilitychange',()=>{if(document.hidden && (busy==='rec'||busy==='wait'))stopRecording()});
+window.addEventListener('beforeunload',e=>{if(busy||activeAI||[...takes.values()].some(t=>t.unsaved)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pagehide',()=>{
+  recording?.dispose();clearTimeout(askTimer);
+  if(typeof stopPractice==='function')stopPractice();
+  for(const t of takes.values()){t.pcm?.fill(0);URL.revokeObjectURL(t.url)}
+  byId('words').value='';byId('takes').replaceChildren();takes.clear();
+});
+navigator.mediaDevices?.addEventListener?.('devicechange',microphones);
+microphones();
+const tip=byId('tip');
+let tipTimer;
+function hideTip(){clearTimeout(tipTimer);tip.hidden=true}
+function onTip(event){
+  const b=event.target.closest?.('[data-tip]');
+  if(!b||b.disabled||event.pointerType==='touch')return;
+  hideTip();
+  tipTimer=setTimeout(()=>{
+    if(!b.isConnected||b.hidden||b.disabled)return;
+    tip.textContent=b.dataset.tip;tip.hidden=false;
+    const r=b.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+    tip.style.left=Math.min(innerWidth-w-6,Math.max(6,r.left+(r.width-w)/2))+'px';
+    tip.style.top=(r.top>h+10?r.top-h-7:Math.min(r.bottom+6,innerHeight-h-6))+'px';
+  },460);
+}
+for(const event of ['pointerover','focusin'])document.addEventListener(event,onTip);
+for(const event of ['pointerdown','pointerout','focusout','scroll','keydown'])document.addEventListener(event,hideTip,true);
+
+</script></body></html>
