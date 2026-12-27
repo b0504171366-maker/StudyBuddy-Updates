@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src blob:; worker-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; media-src blob:; frame-src 'self' blob:; worker-src blob:; connect-src https://cdn.jsdelivr.net https://unpkg.com https://huggingface.co https://*.hf.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>StudyBuddy · מקליט אישי</title>
 <style>
 :root{color-scheme:light;--fg:#13353b;--muted:#42606a;--brand:#006a60;--paper:#fff;--edge:#cee0dd;--mint:#e1f6ee;--dark:#103c3e;--red:#a31535}
@@ -65,7 +65,7 @@ footer{border-top:1px solid var(--edge);padding-top:1rem;font-size:.93rem;color:
 <div class="buttons"><button class="main rec" id="start" data-tip="לחצי ואשרי גישה למיקרופון. התחילי לדבר כשהשעון זז.">התחלת הקלטה</button>
 <button id="pause" data-tip="לחצי כדי לעצור לרגע. בלחיצה הבאה תוכלי להמשיך באותה הקלטה." hidden>השהיה</button>
 <button class="stop" id="stop" data-tip="לחצי לסיום. לאחר מכן תוכלי להאזין לקובץ ולשמור אותו." hidden>סיום הקלטה</button></div>
-<small id="hint">עד חמש דקות להקלטה. השאירי את הלשונית פתוחה. הקלטה רגילה פועלת גם ללא אינטרנט.</small>
+<small id="hint">עד חמש דקות להקלטה. מעבר ללשונית אחרת יסיים את ההקלטה. הקלטה רגילה פועלת גם ללא אינטרנט.</small>
 <div role="alert" class="notice" id="error" hidden></div>
 <div class="bar"><span>כבר יש לך הקלטה?</span><button id="choose" data-tip="בחרי קובץ קול במחשב. אפשר להשמיע אותו או להמיר אותו לקובץ WAV.">בחירת קובץ שמע</button><input type="file" id="file" accept="audio/*,.wav,.webm,.m4a,.mp3,.ogg,.aac" hidden></div>
 </section>
@@ -75,14 +75,34 @@ footer{border-top:1px solid var(--edge);padding-top:1rem;font-size:.93rem;color:
 <div class="stack"><label for="words">אפשר להדביק טקסט ולהשאיר אותו פתוח בזמן ההקלטה.</label>
 <textarea id="words" rows="6" maxlength="3200" dir="auto" placeholder="אפשר לכתוב כאן בעברית או באנגלית…" autocomplete="off" spellcheck="false"></textarea><small id="count"></small></div>
 </details>
-
+<details id="practice" class="panel">
+<summary>תרגול AI מדגימת הקול שלי</summary>
+<div class="stack">
+<p>הקליטי בקולך משפט של 8 עד 12 שניות, או בחרי קובץ שמע במחשב. לחצי על ״בחירה כדגימת קול״ מתחת לנגן המתאים.</p>
+<div class="row"><b id="chosen" class="tag">טרם נבחרה דגימה</b><button id="clearSample" data-lock data-tip="בטלי את בחירת הדגימה לתרגול. קובץ המקור יישאר ברשימת ההקלטות." hidden>ניקוי בחירה</button></div>
+<audio id="voiceCheck" controls preload="metadata" aria-label="השמעת דגימת הקול שנבחרה" hidden></audio>
+<button id="editWords" data-lock data-tip="פתחי את שדה הטקסט כדי לכתוב או להדביק את המילים שתרצי לשמוע.">כתיבת הטקסט להקראה</button>
+<small id="scriptState">אפשר להשתמש בטקסט באנגלית או בעברית.</small>
+<label class="check"><input type="checkbox" id="consent"><span>אני מאשרת שזו דגימה של הקול שלי ושאני רוצה להכין ממנה הקלטה לתרגול במחשב הזה.</span></label>
+<small>התרגול מוריד קבצים ציבוריים מהאינטרנט. בהפעלה הראשונה נדרשת הורדה של כ־235 מ״ב באנגלית או כ־255 מ״ב בעברית. הדגימה והטקסט נשארים במכשיר. מומלץ להתחיל במשפט אחד.</small>
+<div class="buttons"><button id="tryAI" data-tip="בחרי דגימה, כתבי טקסט ואשרי שימוש בקולך. לחצי ליצירת בדיקה קצרה של תחילת הטקסט.">בדיקה של משפט אחד</button><button id="makeAI" class="main" data-tip="לחצי ליצירת תרגול מהטקסט שנכתב ומהדגימה שלך. בסוף יופיע נגן עם כפתור שמירה.">הכנת הקלטת תרגול</button><button id="abortAI" class="stop" data-tip="לחצי כדי לעצור את ההפקה. הדגימה והטקסט יישמרו בחלון עד לסגירה." hidden>ביטול ההפקה</button></div>
+<progress id="aiProgress" max="100" hidden aria-label="התקדמות התרגול"></progress>
+<p id="aiStatus" role="status"></p>
+<div id="aiError" class="notice" role="alert" hidden></div>
+<details><summary>פרטיות, אחסון ומקורות</summary>
+<div class="stack"><p>יצירת הקול מתבצעת במחשב. מנוע ההפקה רץ בנפרד ללא הרשאת רשת. קבצי המודל הציבוריים נשמרים בדפדפן אם יש מקום. אפשר למחוק אותם. הדגימה אינה נשמרת באחסון זה.</p>
+<p>הקול שנוצר עשוי להיות שונה מן המקור. הקליטי את עצמך לביצוע מטלה שדורשת את קולך האישי.</p>
+<small>תרגול מקומי באמצעות <a href="https://github.com/thewh1teagle/pocket-tts-onnx" target="_blank" rel="noopener noreferrer">Pocket TTS ONNX של thewh1teagle</a> לפי <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" dir="ltr">CC BY 4.0</a>, בהתאמה להפעלה בדפדפן. משקלי המודל מ־<a href="https://huggingface.co/thewh1teagle/pocket-tts-onnx" target="_blank" rel="noopener noreferrer">Hugging Face</a>. הספריות הציבוריות מ־jsDelivr או unpkg כוללות את <a href="https://github.com/microsoft/onnxruntime" target="_blank" rel="noopener noreferrer" dir="ltr">ONNX Runtime Web</a> של Microsoft ברישיון MIT.</small>
+<button id="clearAI" data-lock data-tip="הסירי מהדפדפן את קובצי המודל. בתרגול הבא הם יורדו שוב.">מחיקת קובצי המודל מהמחשב</button></div></details>
+</div>
+</details>
 <details class="panel"><summary>לא שומעים אותי. מה אפשר לבדוק?</summary>
 <div class="stack">
 <p>פתחי את הקובץ שהורדת ב־Chrome או ב־Edge. אם הדפדפן מבקש גישה למיקרופון, בחרי באפשרות להתיר.</p>
 <p>ב־Windows פתחי הגדרות, פרטיות ואבטחה, מיקרופון. בדקי שגישה למיקרופון וליישומי שולחן עבודה פעילה.</p>
 <p>בדקי את המיקרופון תחת הגדרות, מערכת, צליל, קלט. בחרי למעלה את אותו מיקרופון ונסי שוב.</p>
 <p>אפשר גם להקליט ביישום ״מקליט קול״ של Windows ולבחור כאן את הקובץ ששמרת.</p></div></details>
-<footer>המקליט עצמאי ואינו מגיש מטלות. שמרי את הקבצים הרצויים לפני סגירת החלון. הטקסט וההקלטות יימחקו בסגירה.</footer>
+<footer><bdi>StudyBuddy Recorder 1.1</bdi> · המקליט עצמאי ואינו מגיש מטלות. שמרי את הקבצים הרצויים לפני סגירת החלון. הטקסט וההקלטות יימחקו בסגירה.</footer>
 </main><div role="tooltip" id="tip" hidden></div>
 <script>
 'use strict';
@@ -411,7 +431,7 @@ function removeTake(t) {
 function keep(t){
   t.id=++takeNumber;
   t.ext=t.pcm?'wav':t.ext||studioFormat(t.blob.type);
-  if(t.pcm && !(t.blob?.type==='audio/wav' && t.blob.size===44+t.pcm.length*2))t.blob=studioWav(t.pcm);
+  if(t.pcm && !(t.direct && t.blob?.type==='audio/wav' && t.blob.size===44+t.pcm.length*2))t.blob=studioWav(t.pcm);
   t.seconds=t.pcm?t.pcm.length/studioRate:t.seconds;
   t.url=URL.createObjectURL(t.blob);
   t.node=document.createElement('article');
@@ -488,7 +508,7 @@ async function finishRecord(clip) {
   recording=null; lock('encode');status('מכינה את הקובץ…');
   try{
     const pcm=await safePCM(clip);
-    const result=keep({pcm,blob:clip.blob,ext:clip.ext,seconds:clip.seconds,unsaved:true});
+    const result=keep({pcm,direct:pcm===clip.pcm,blob:clip.blob,ext:clip.ext,seconds:clip.seconds,unsaved:true});
     status('ההקלטה מוכנה');byId('timer').textContent=secondsLabel(result.seconds);
     byId('meterLabel').textContent='אפשר להאזין ולשמור, או להקליט קטע נוסף.';
   }catch{failRecord('השמירה הזמנית נכשלה. בדקי שהדפדפן מאפשר יצירת קבצים ונסי שוב.')}
@@ -578,5 +598,492 @@ function onTip(event){
 }
 for(const event of ['pointerover','focusin'])document.addEventListener(event,onTip);
 for(const event of ['pointerdown','pointerout','focusout','scroll','keydown'])document.addEventListener(event,hideTip,true);
+// Public read-only assets. No sample, credentials, account, or script text is an input.
+const voiceHost = 'https://huggingface.co/thewh1teagle/pocket-tts-onnx/resolve/110f5251188e9407b4f724acdd8b0dfd0b20692a/en/';
+const npmSources = pkg => ['https://cdn.jsdelivr.net/npm/','https://unpkg.com/'].map(prefix=>prefix+pkg);
+const runtimeDistribution = 'onnxruntime-web@1.31.1/dist/';
+const speechDistribution = 'pocket-tts-onnx@0.1.0/dist/';
+const publicAssets = [
+  ['runtime','רכיב החישוב',npmSources(runtimeDistribution+'ort-wasm-simd-threaded.wasm'),14848852,'4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d'],
+  ['settings','הגדרות השפה',[voiceHost+'assets.json'],1654421,'82db670c52c35d0dd9440339af0a02269b8e19f9531c97673b0f2244d37a9b23'],
+  ['reader','קורא הדגימה',[voiceHost+'encoder.onnx'],39183564,'89451a17187f589bb00d6b127e4bb82d99849d31472abd62c5546acd78df0246'],
+  ['speaker','מודל הדיבור',[voiceHost+'model.onnx'],176992315,'010c6701d007277e6b37440b909de098200802fddbe70f74e890763b5dd43745'],
+  ['hebrew','הגייה בעברית',[voiceHost+'renikud.onnx'],20620594,'8b881a3a8f00283d86c6d1feea44d37e09c1ea6609a4de7d820d937e7f3dbbca']
+];
+function bounded(operation,ms,otherwise=null){
+  let timer;
+  return Promise.race([
+    operation.catch(()=>otherwise),
+    new Promise(ok=>{timer=setTimeout(()=>ok(otherwise),ms)})
+  ]).finally(()=>clearTimeout(timer));
+}
+function assetStore(){
+  return new Promise((resolve,reject)=>{
+    const db=indexedDB.open('StudyBuddyRecorderModels',1);
+    db.onupgradeneeded=()=>db.result.createObjectStore('public');
+    db.onsuccess=()=>resolve(db.result);
+    db.onerror=db.onblocked=()=>reject(Error('storage'));
+  });
+}
+function inStore(db,id,bytes){
+  return new Promise((resolve,reject)=>{
+    if(!db)return resolve(null);
+    const t=db.transaction('public',bytes?'readwrite':'readonly');
+    const store=t.objectStore('public');
+    const q=bytes?store.put(new Blob([bytes]),id):store.get(id);
+    t.oncomplete=()=>resolve(!bytes && q.result?.arrayBuffer ? q.result.arrayBuffer() : null);
+    t.onabort=t.onerror=()=>reject(Error('storage'));
+  });
+}
+async function correctAsset(buffer,length,digest){
+  if(!buffer||buffer.byteLength!==length)return false;
+  const signature=await crypto.subtle.digest('SHA-256',buffer);
+  return Array.from(new Uint8Array(signature),n=>n.toString(16).padStart(2,'0')).join('')===digest;
+}
+async function readPublic(urls,size,digest,stop,notify) {
+  let lastError='network',pos=0,attempt=0;
+  const known=!!size;
+  const bytes=new Uint8Array(size||2500000);
+  let lastNotice=-1;
+  while(attempt<3) {
+    if(stop.aborted)throw Error('aborted');
+    const request=new AbortController();
+    const abort=()=>request.abort();
+    stop.addEventListener('abort',abort,{once:true});
+    let expiry,reader;
+    const arm=()=>{clearTimeout(expiry);expiry=setTimeout(abort,35000)};
+    try {
+      const useRange=known && pos>0 && pos<size && attempt===1;
+      if(!useRange)pos=0;
+      notify(pos,attempt+1);
+      arm();
+      const base=urls[attempt % urls.length];
+      const url=base+(attempt && urls.length===1?'?download=true':'');
+      const reply=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
+        signal:request.signal,cache:'no-store',headers:useRange?{Range:'bytes='+pos+'-'}:{}});
+      if(!reply.ok||!reply.body)throw Error('network');
+      // The remote may not support byte ranges. A full response always starts at zero.
+      if(reply.status!==206)pos=0;
+      reader=reply.body.getReader();
+      for(;;){
+        arm();
+        const {value,done}=await reader.read();
+        if(done)break;
+        if(pos+value.byteLength>bytes.length)throw Error('integrity');
+        bytes.set(value,pos);
+        pos+=value.byteLength;
+        if(pos-lastNotice>120000||lastNotice<0||pos===size){
+          notify(pos,attempt+1);lastNotice=pos;
+        }
+      }
+      clearTimeout(expiry);
+      if(known && pos!==size)throw Error('short');
+      if(known && !await correctAsset(bytes.buffer,size,digest))throw Error('integrity');
+      if(stop.aborted)throw Error('aborted');
+      if(known)return bytes.buffer;
+      const source=new TextDecoder().decode(bytes.subarray(0,pos));
+      if(pos<150||/^(?:\s*<!doctype|\s*<html)/i.test(source)||!source.includes('export'))throw Error('library');
+      return source;
+    } catch(e){
+      if(stop.aborted)throw Error('aborted');
+      lastError=['integrity','library'].includes(e.message)?e.message:'network';
+      if(lastError!=='network')pos=0;
+      lastNotice=-1;
+      request.abort();
+    } finally {
+      stop.removeEventListener('abort',abort);clearTimeout(expiry);
+      try{reader?.releaseLock()}catch{}
+    }
+    attempt++;
+  }
+  throw Error(lastError);
+}
+async function publicPackage(wantHebrew,signal,update) {
+  const files={};
+  const modules=['sentencepiece','text','tts',...(wantHebrew?['onnxMeta','g2p']:[])];
+  const libraries=[['ort',runtimeDistribution+'ort.wasm.bundle.min.mjs'],...modules.map(k=>[k,speechDistribution+k+'.js'])];
+  const state={};
+  if(!globalThis.crypto?.subtle||typeof WebAssembly==='undefined')throw Error('platform');
+  const targets=publicAssets.filter(([key])=>wantHebrew||key!=='hebrew');
+  let finished=0;
+  const total=targets.reduce((n,f)=>n+f[3],0);
+  const db=await bounded(assetStore(),1800);
+  try{
+    for(const [key,pkg] of libraries){
+      if(signal.aborted)throw Error('aborted');
+      files[key]=await readPublic(npmSources(pkg),0,null,signal,(_,n)=>update('טוענת את תוכנת הקול · '+key+(n>1?' · ניסיון '+n:''),0));
+    }
+    for(const [key,title,urls,size,digest] of targets) {
+      if(signal.aborted)throw Error('aborted');
+      const pct=part=>Math.floor((finished+part)*100/total);
+      update('בודקת אם '+title+' כבר שמור במחשב',pct(0));
+      let raw = await bounded(inStore(db,digest),5000);
+      if(!await correctAsset(raw,size,digest)){
+        raw=null;
+        if(signal.aborted)throw Error('aborted');
+        raw=await readPublic(urls,size,digest,signal,(part,n)=>{
+          const label=Math.floor((finished+part)/1000000)+' מתוך '+Math.ceil(total/1000000)+' מ״ב';
+          update('מורידה את '+title+' · '+label+(n>1?' · ניסיון '+n+' מתוך 3':''),pct(part));
+        });
+        if(signal.aborted)throw Error('aborted');
+        await bounded(inStore(db,digest,raw),6000);
+      }
+      state[key]=raw;
+      finished+=size;
+    }
+  }finally{db?.close()}
+  return {files,state};
+}
+
+function voicePhrases(raw) {
+  const lines=[];
+  const isHebrew=s=>/[\u05d0-\u05ea]/.test(s);
+  for(const para of raw.trim().normalize('NFC').split(/\n+/)) {
+    let phrase='',he=false;
+    const flush=()=>{if(/[A-Za-z\u05d0-\u05ea]/.test(phrase))lines.push({words:phrase,he});phrase=''};
+    for(const token of para.replace(/[<>{}\[\]`]/g,' ').split(/\s+/).filter(Boolean)){
+      const language=isHebrew(token)||(!/[A-Za-z]/.test(token)&&he);
+      if(phrase&&(language!==he||phrase.length+token.length>200||(/[.!?]$/.test(phrase)&&phrase.length>85)))flush();
+      he=language;
+      phrase+=(phrase?' ':'')+token;
+    }
+    flush();
+  }
+  return lines;
+}
+function sampleWindow(audio) {
+  if(!audio || audio.length<5*24000)throw Error('shortSample');
+  // Score overlapping ten-second windows so leading silence and a long
+  // pause do not occupy the bulk of the speaker prompt.
+  const hop=1200,width=200;
+  const score=[];
+  for(let left=0;left<audio.length;left+=hop) {
+    const stats=audioLevel(audio.subarray(left,Math.min(audio.length,left+hop)));
+    score.push(stats.rms>.002&&stats.max>.006?1:0);
+  }
+  let count=0,most=-1,best=0;
+  for(let i=0;i<score.length;i++){
+    count+=score[i]-(i>=width ? score[i-width] : 0);
+    if(count>most){most=count;best=Math.max(0,i-width+1)}
+  }
+  if(most<42)throw Error('quietSample');
+  const start=Math.max(0,Math.min(best*hop,audio.length-width*hop));
+  const result=audio.slice(start,start+width*hop);
+  const {max}=audioLevel(result);
+  if(!Number.isFinite(max)||!max)throw Error('quietSample');
+  const multiplier=Math.min(8,.8/max);
+  for(let i=0;i<result.length;i++)result[i]*=multiplier;
+  return result;
+}
+function firstLine(v) {
+  const first=v.trim().split(/(?<=[.?!])\s+|\n/)[0];
+  return first.length<=118?first:first.slice(0,118).replace(/\s+\S*$/,'')+'.';
+}
+
+// Runs inside a dedicated, network-disabled worker. All model inputs arrive
+// from local memory. The runtime has no file system or microphone permission.
+function localVoice() {
+  let stage='module';
+  const tell=(kind,extra={})=>self.postMessage({kind,...extra});
+  function urlFor(source) {
+    return URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+  }
+  async function initialize(files,state) {
+    // Adapt the official package's internal imports for a local single file.
+    const deps = new Map([['#platform',urlFor('export const executionProviders = ["wasm"];')],['#ort',urlFor(files.ort)]]);
+    const runtime=await import(deps.get('#ort'));
+    runtime.env.logLevel='error';
+    runtime.env.wasm.wasmBinary=state.runtime;
+    runtime.env.wasm.proxy=false;
+    runtime.env.wasm.numThreads=1;
+    state.runtime=null;
+    const linking=(moduleName)=>{
+      const source=files[moduleName].replace(/(\bfrom\s*|\bimport\s*)(["'])([^"']+)\2/g,(whole,prefix,quote,path)=>{
+        if(!deps.has(path)) throw Error('module');
+        return prefix+quote+deps.get(path)+quote;
+      });
+      deps.set('./'+moduleName+'.js',urlFor(source));
+    };
+    for(const m of ['sentencepiece','text','onnxMeta','tts','g2p'])if(files[m])linking(m);
+    const {PocketTTS}=await import(deps.get('./tts.js'));
+    stage='model';
+    tell('model');
+    const machine=await PocketTTS.create(state.speaker,JSON.parse(new TextDecoder().decode(state.settings)));
+    state.speaker=null;state.settings=null;
+    stage='reader';tell('reader');
+    await machine.loadEncoder(state.reader);
+    state.reader=null;
+    let hebrew;
+    if(state.hebrew) {
+      stage='hebrew';tell('hebrew');
+      const {HebrewG2P}=await import(deps.get('./g2p.js'));
+      hebrew=await HebrewG2P.create(state.hebrew);
+      state.hebrew=null;
+    }
+    for(const url of deps.values())URL.revokeObjectURL(url);
+    return {machine,hebrew};
+  }
+  async function run({files,state,voice,lines}){
+    if(!Array.isArray(lines)||!lines.length||voice.length<120000||voice.length>240000)throw Error('input');
+    const {machine,hebrew}=await initialize(files,state);
+    stage='condition';tell('condition');
+    const id=await machine.cloneVoice(voice,10);
+    voice.fill(0);
+    stage='stream';
+    let n=0,peak=0;
+    const blocks=[];
+    for(let i=0;i<lines.length;i++){
+      const {words,he}=lines[i];
+      const sentence=he?await hebrew.phonemize(words):words;
+      if(!sentence.trim())throw Error('phonemes');
+      const before=n;
+      let report=-1;
+      for await(const data of machine.stream({voice:id,text:sentence,phonemes:he})){
+        if(!data?.length)continue;
+        for(let k=0;k<data.length;k++)peak=Math.max(peak,Math.abs(data[k]));
+        n+=data.length;
+        if(n>24000*360)throw Error('tooLong');
+        blocks.push(data);
+        if(Math.floor(n/24000)>report) {
+          report=Math.floor(n/24000);
+          tell('chunk',{index:i+1,count:lines.length,secs:report});
+        }
+      }
+      if(n===before)throw Error('empty');
+      if(i+1<lines.length){
+        const gap=new Float32Array(/[.!?]$/.test(words)?4800:1800);
+        n+=gap.length;blocks.push(gap);
+      }
+    }
+    id.fill(0);
+    if(n<3000||!Number.isFinite(peak)||peak<.001)throw Error('empty');
+    const signal=new Float32Array(n);
+    const scale=Math.min(4,.88/peak);
+    let ptr=0;
+    for(const block of blocks)for(let i=0;i<block.length;i++)signal[ptr++]=block[i]*scale;
+    self.postMessage({kind:'result',signal},[signal.buffer]);
+  }
+  self.onmessage=ev=>{
+    self.onmessage=null;
+    run(ev.data).catch(e=>tell('failed',{reason:e.message==='tooLong'?'tooLong':stage}));
+  };
+  tell('engineReady');
+}
+function sealedFrame(source) {
+  const frame=document.createElement('iframe');
+  frame.hidden=true;
+  frame.title='עיבוד קול פרטי';
+  frame.setAttribute('sandbox','allow-scripts');
+  const policy="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src 'none'; worker-src blob:; base-uri 'none'; form-action 'none'";
+  // Only an opaque-origin sandbox receives the model program. A one-use
+  // message port, never URL parameters, connects it to the recorder.
+  function bridge() {
+    window.addEventListener('message',event=>{
+      if(event.source!==parent||event.data!=='audioWorker'||event.ports.length!==1)return;
+      const port=event.ports[0];
+      let worker;
+      const error=()=>port.postMessage({kind:'failed',reason:'worker'});
+      try{
+        const url=URL.createObjectURL(new Blob([document.getElementById('code').textContent],{type:'text/javascript'}));
+        worker=new Worker(url,{type:'module'});
+        worker.onerror=worker.onmessageerror=error;
+        window.addEventListener('pagehide',()=>worker.terminate());
+        worker.onmessage=event=>{
+          const data=event.data;
+          if(data.kind==='engineReady')URL.revokeObjectURL(url);
+          port.postMessage(data,data.kind==='result'?[data.signal.buffer]:[]);
+        };
+        port.onmessage=event=>{
+          if(event.data?.stop){worker.terminate();port.close();return}
+          const data=event.data;
+          try{worker.postMessage(data,[data.voice.buffer,...Object.values(data.state)])}catch{error()}
+        };
+      }catch{error()}
+    },{once:true});
+  }
+  const close='<'+'/script>';
+  frame.srcdoc='<!doctype html><meta http-equiv="Content-Security-Policy" content="'+policy+'"><script type="text/plain" id="code">'+source+close+'<'+'script>('+bridge.toString()+')()'+close;
+  return frame;
+}
+function processHere(bundle,voice,lines,signal,status) {
+  return new Promise((resolve,reject)=>{
+    const channel=new MessageChannel();
+    const frame=sealedFrame('('+localVoice.toString()+')()');
+    let timeout,settled=false,sent=false;
+    const expire=ms=>{clearTimeout(timeout);timeout=setTimeout(()=>finish(Error('timer')),ms)};
+    const end=()=>finish(Error('aborted'));
+    function finish(error,samples) {
+      if(settled)return;
+      settled=true;
+      clearTimeout(timeout);signal.removeEventListener('abort',end);
+      try{channel.port1.postMessage({stop:true});channel.port1.close()}catch{}
+      frame.remove();
+      if(error)reject(error);else resolve(samples);
+    }
+    if(signal.aborted)return end();
+    signal.addEventListener('abort',end,{once:true});
+    channel.port1.onmessageerror=()=>finish(Error('worker'));
+    channel.port1.onmessage=({data})=>{
+      if(settled)return;
+      expire(125000);
+      if(data.kind==='engineReady'&&!sent) {
+        sent=true;
+        try{channel.port1.postMessage({...bundle,voice,lines},[voice.buffer,...Object.values(bundle.state)])}
+        catch{finish(Error('memory'))}
+        return;
+      }
+      if(data.kind==='failed')return finish(Error(data.reason));
+      if(data.kind==='result'){
+        if(!(data.signal instanceof Float32Array)||data.signal.length>8640000||data.signal.length<3000)return finish(Error('stream'));
+        return finish(null,data.signal);
+      }
+      if(data.kind==='chunk'){
+        const index=Number(data.index),count=Number(data.count),secs=Number(data.secs);
+        status('יוצרת קול · קטע '+index+' מתוך '+count+' · '+secondsLabel(secs)+' מוכנות',Math.floor((index-1)*100/count));
+        return;
+      }
+      const label=({model:'מכינה את מודל הקול',reader:'מכינה את קורא הדגימה',condition:'מזהה את מאפייני הקול בדגימה',hebrew:'מכינה הגייה בעברית'})[data.kind];
+      if(label)status(label+'…');
+    };
+    frame.onload=()=>{
+      try{if(!settled)frame.contentWindow.postMessage('audioWorker','*',[channel.port2])}
+      catch{finish(Error('worker'))}
+    };
+    expire(20000);
+    document.body.append(frame);
+  });
+}
+
+let generation=null;
+function aiWarning(msg='') {
+  byId('aiError').hidden=!msg;
+  byId('aiError').textContent=msg;
+}
+const errorsAI={
+  shortSample:'הדגימה קצרה מדי. הקליטי לפחות חמש שניות, רצוי משפט באורך 8 עד 12 שניות.',
+  quietSample:'כמעט לא נקלט דיבור. בדקי את המיקרופון או בחרי הקלטה אחרת.',
+  platform:'פתחי את הקובץ במחשב בגרסה עדכנית של Chrome או Edge.',
+  network:'הורדת קובצי הקול נקטעה. התחברי לרשת יציבה ונסי שוב. קבצים שכבר נשמרו ייבדקו מחדש.',
+  integrity:'הקובץ שהתקבל לא עבר בדיקת תקינות. נסי ברשת אחרת.',
+  library:'הדפדפן לא קיבל קובץ תוכנה תקין. בדקי אם הרשת חוסמת את jsDelivr או את unpkg.',
+  worker:'הדפדפן לא הצליח לפתוח את סביבת ההפקה המקומית. פתחי את הקובץ ישירות ב־Chrome או Edge עדכני.',
+  module:'לא ניתן להפעיל את תוכנת הקול בדפדפן. עדכני את הדפדפן וסגרי לשוניות כבדות.',
+  model:'המודל לא נטען. ודאי שיש מספיק זיכרון פנוי. אפשר למחוק את קובצי המודל למטה ולנסות שוב.',
+  memory:'אין די זיכרון לעיבוד. סגרי לשוניות כבדות ונסי שוב.',
+  timer:'מנוע הקול לא התקדם בזמן המוקצב. נסי בדיקה של משפט אחד. הקלטות קודמות נשארו בעמוד.',
+  reader:'הפעלת קורא הדגימה נכשלה. סגרי לשוניות כבדות ונסי שוב.',
+  hebrew:'הכנת ההגייה בעברית נכשלה. נסי שוב, או בדקי תחילה משפט באנגלית.',
+  condition:'המנוע לא הצליח לעבד את הדגימה. נסי להקליט משפט ברור ללא קולות ברקע.',
+  stream:'הפקת הקול נקטעה. נסי תחילה משפט אחד ללא קישורים או סימני הפניה.',
+  tooLong:'התוצאה ארוכה משש דקות. חלקי את הטקסט לשני קטעים ונסי שוב.',
+  device:'העיבוד במחשב נעצר. בדקי את השלב האחרון שמופיע למעלה ונסי שוב.'
+};
+function aiMessage(text,n) {
+  const widget=byId('aiProgress');
+  if(!Number.isFinite(n))widget.removeAttribute('value');else widget.value=n;
+  if(text!==byId('aiStatus').textContent)byId('aiStatus').textContent=text;
+}
+byId('editWords').onclick=()=>{byId('script').open=true;byId('words').focus()};
+function refreshPractice() {
+  for (const id of ['tryAI','makeAI']) {
+    byId(id).hidden=activeAI;
+    byId(id).disabled=!!busy||activeAI;
+  }
+  byId('consent').disabled=activeAI||!!busy;
+  byId('words').readOnly=activeAI;
+  byId('abortAI').hidden=!activeAI;
+  byId('aiProgress').hidden=!activeAI;
+  byId('clearSample').hidden=!activePick;
+  byId('voiceCheck').hidden=!activePick;
+}
+const oldInput=byId('words').oninput;
+byId('words').oninput=()=>{
+  oldInput();
+  const value=byId('words').value.trim();
+  byId('scriptState').textContent=value?'להקראה · '+value.split(/\s+/).length+' מילים. אפשר לערוך אותן לפני ההפקה.':'הוסיפי את הטקסט שתרצי לשמוע.';
+  byId('consent').checked=false;
+};
+byId('words').oninput();
+function releasePractice(t) {
+  if(!activePick||activePick.id!==t.id)return;
+  const a=byId('voiceCheck');a.pause();a.removeAttribute('src');a.load();
+  URL.revokeObjectURL(activePick.url);activePick.pcm.fill(0);activePick=null;
+  byId('consent').checked=false;byId('chosen').textContent='טרם נבחרה דגימה';
+  aiMessage('');aiWarning();refreshPractice();
+}
+function choosePractice(t) {
+  if(activeAI||busy||!t.pcm||t.ai)return;
+  hush();byId('practice').open=true;
+  if(activePick)releasePractice(activePick);
+  aiWarning();aiMessage('');byId('consent').checked=false;
+  try{
+    const pcm=sampleWindow(t.pcm);
+    const url=URL.createObjectURL(studioWav(pcm));
+    activePick={pcm,url,id:t.id};
+    byId('voiceCheck').src=url;
+    byId('chosen').textContent='דגימה מהקלטה '+t.id+' · '+Math.round(pcm.length/24000)+' שניות';
+  }catch(e){aiWarning(errorsAI[e.message]||errorsAI.condition)}
+  refreshPractice();
+  byId('practice').scrollIntoView({block:'nearest'});
+}
+byId('voiceCheck').onplay=()=>{ if(busy==='rec')hush();else hush(byId('voiceCheck')) };
+byId('clearSample').onclick=()=>{if(activePick&&!activeAI)releasePractice(activePick)};
+function stopPractice(){
+  const current=generation;
+  generation=null;
+  if(current)current.abort();
+  activeAI=false;
+  aiMessage('העיבוד הופסק. אפשר לנסות שוב עם אותה דגימה.');
+  if(!busy)lock('');
+}
+byId('abortAI').onclick=stopPractice;
+async function practice(short) {
+  if(activeAI||busy)return;
+  aiWarning();aiMessage('');
+  const script=byId('words').value.trim();
+  if(!activePick)return aiWarning('לחצי על ״בחירה כדגימת קול״ מתחת להקלטה הרצויה. אם אין הקלטה אפשר להקליט כאן או לבחור קובץ שמע מהמחשב.');
+  if(takes.size>=8)return aiWarning('שמרי קבצים במחשב ומחקי הקלטות ישנות מהעמוד כדי לפנות מקום.');
+  const lines=voicePhrases(short?firstLine(script):script);
+  if(!lines.length||script.length>3200||lines.length>100||lines.some(l=>l.words.length>320))
+    return aiWarning('כתבי טקסט קצר באנגלית או בעברית. הסירי כתובות אינטרנט ושורות שאינן מיועדות להקראה.');
+  if(!byId('consent').checked)return aiWarning('האזיני לדגימה וסמני שהיא שלך כדי לאשר את התרגול הזה.');
+  const job=new AbortController();
+  const fresh=()=>generation===job&&!job.signal.aborted;
+  const tell=(msg,n)=>{if(fresh())aiMessage(msg,n)};
+  generation=job;hush();activeAI=true;
+  byId('consent').checked=false;
+  lock('');
+  tell('מכינה את רכיבי הקול…');
+  try{
+    const pack=await publicPackage(lines.some(l=>l.he),job.signal,tell);
+    if(!fresh())return;
+    tell('פותחת את מנוע התרגול במחשב…');
+    const pcm=await processHere(pack,activePick.pcm.slice(),lines,job.signal,tell);
+    if(!fresh()){pcm.fill(0);return}
+    const t=keep({pcm,ai:true,unsaved:true});
+    tell('התרגול מוכן. נגן חדש וכפתור שמירה נוספו למעלה.');
+    t.node.scrollIntoView({block:'nearest'});
+  }catch(e){
+    if(fresh()){
+      const reason=Object.hasOwn(errorsAI,e.message)?e.message:'device';
+      const last=byId('aiStatus').textContent;
+      aiMessage(last?'השלב האחרון · '+last:'');
+      aiWarning(errorsAI[reason]+' ('+reason+')');
+    }
+  }finally{if(fresh()){generation=null;activeAI=false;lock('')}}
+}
+byId('tryAI').onclick=()=>practice(true);
+byId('makeAI').onclick=()=>practice(false);
+byId('clearAI').onclick=()=>{
+  if(activeAI||busy)return;
+  aiWarning();
+  try{
+    const result=indexedDB.deleteDatabase('StudyBuddyRecorderModels');
+    result.onsuccess=()=>aiMessage('קובצי המודל הוסרו מהדפדפן.');
+    result.onerror=result.onblocked=()=>aiWarning('סגרי לשוניות נוספות של המקליט ונסי שוב.');
+  }catch{aiWarning('לדפדפן אין גישה לאחסון של קובצי המודל.')}
+};
+window.addEventListener('pagehide',()=>{if(activePick)releasePractice(activePick)});
+refreshPractice();
 
 </script></body></html>
