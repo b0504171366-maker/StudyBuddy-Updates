@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; media-src blob:; frame-src 'self' blob:; worker-src blob:; connect-src https://cdn.jsdelivr.net https://unpkg.com https://huggingface.co https://*.hf.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob: data: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; media-src blob:; frame-src 'self' blob:; worker-src blob:; connect-src https://cdn.jsdelivr.net https://unpkg.com https://huggingface.co https://*.hf.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>StudyBuddy · מקליט אישי</title>
 <style>
 :root{color-scheme:light;--fg:#13353b;--muted:#42606a;--brand:#006a60;--paper:#fff;--edge:#cee0dd;--mint:#e1f6ee;--dark:#103c3e;--red:#a31535}
@@ -52,7 +52,7 @@ footer{border-top:1px solid var(--edge);padding-top:1rem;font-size:.93rem;color:
 <span class="brand"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M3 12v4m5-9v14M14 3v22m6-17v12m5-9v6"/></svg>StudyBuddy</span>
 <small><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.9"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>השמע נשאר במחשב שלך</small>
 </header>
-<h1>המקליט שלי</h1>
+<div class="twins"><h1>המקליט שלי</h1><span class="tag" dir="ltr">1.2</span></div>
 <p class="lead">התחילי בהקלטה קצרה. הקשיבי לעצמך ושמרי את הקובץ במחשב.</p>
 <noscript>יש לפתוח את הקובץ בדפדפן Chrome או Edge כשהרצת JavaScript פעילה.</noscript>
 <section class="box stack" aria-label="הקלטה במיקרופון">
@@ -79,6 +79,11 @@ footer{border-top:1px solid var(--edge);padding-top:1rem;font-size:.93rem;color:
 <summary>תרגול AI מדגימת הקול שלי</summary>
 <div class="stack">
 <p>הקליטי בקולך משפט של 8 עד 12 שניות, או בחרי קובץ שמע במחשב. לחצי על ״בחירה כדגימת קול״ מתחת לנגן המתאים.</p>
+<div class="stack">
+<div class="row"><button id="speechProbe" data-lock data-tip="בדיקה קצרה בדפדפן. אין צורך בדגימה, במיקרופון או בהורדת מודל.">בדיקת הפעלת המנוע</button><span id="probeResult" role="status"></span></div>
+<label class="row"><input id="forceLocal" data-lock type="checkbox"><span>מצב תאימות למחשב הזה</span></label>
+<small>אם מופיעה שגיאה בהפעלת המנוע, מצב התאימות מפעיל אותו ישירות בחלון מבודד. בזמן החישוב התגובה עשויה להיות איטית יותר.</small>
+</div>
 <div class="row"><b id="chosen" class="tag">טרם נבחרה דגימה</b><button id="clearSample" data-lock data-tip="בטלי את בחירת הדגימה לתרגול. קובץ המקור יישאר ברשימת ההקלטות." hidden>ניקוי בחירה</button></div>
 <audio id="voiceCheck" controls preload="metadata" aria-label="השמעת דגימת הקול שנבחרה" hidden></audio>
 <button id="editWords" data-lock data-tip="פתחי את שדה הטקסט כדי לכתוב או להדביק את המילים שתרצי לשמוע.">כתיבת הטקסט להקראה</button>
@@ -90,7 +95,7 @@ footer{border-top:1px solid var(--edge);padding-top:1rem;font-size:.93rem;color:
 <p id="aiStatus" role="status"></p>
 <div id="aiError" class="notice" role="alert" hidden></div>
 <details><summary>פרטיות, אחסון ומקורות</summary>
-<div class="stack"><p>יצירת הקול מתבצעת במחשב. מנוע ההפקה רץ בנפרד ללא הרשאת רשת. קבצי המודל הציבוריים נשמרים בדפדפן אם יש מקום. אפשר למחוק אותם. הדגימה אינה נשמרת באחסון זה.</p>
+<div class="stack"><p>יצירת הקול מתבצעת במחשב. המנוע רץ באזור מבודד ללא גישה לרשת. קבצי המודל הציבוריים נשמרים בדפדפן אם יש מקום. אפשר למחוק אותם. הדגימה אינה נשמרת באחסון זה.</p>
 <p>הקול שנוצר עשוי להיות שונה מן המקור. הקליטי את עצמך לביצוע מטלה שדורשת את קולך האישי.</p>
 <small>תרגול מקומי באמצעות <a href="https://github.com/thewh1teagle/pocket-tts-onnx" target="_blank" rel="noopener noreferrer">Pocket TTS ONNX של thewh1teagle</a> לפי <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" dir="ltr">CC BY 4.0</a>, בהתאמה להפעלה בדפדפן. משקלי המודל מ־<a href="https://huggingface.co/thewh1teagle/pocket-tts-onnx" target="_blank" rel="noopener noreferrer">Hugging Face</a>. הספריות הציבוריות מ־jsDelivr או unpkg כוללות את <a href="https://github.com/microsoft/onnxruntime" target="_blank" rel="noopener noreferrer" dir="ltr">ONNX Runtime Web</a> של Microsoft ברישיון MIT.</small>
 <button id="clearAI" data-lock data-tip="הסירי מהדפדפן את קובצי המודל. בתרגול הבא הם יורדו שוב.">מחיקת קובצי המודל מהמחשב</button></div></details>
@@ -102,7 +107,7 @@ footer{border-top:1px solid var(--edge);padding-top:1rem;font-size:.93rem;color:
 <p>ב־Windows פתחי הגדרות, פרטיות ואבטחה, מיקרופון. בדקי שגישה למיקרופון וליישומי שולחן עבודה פעילה.</p>
 <p>בדקי את המיקרופון תחת הגדרות, מערכת, צליל, קלט. בחרי למעלה את אותו מיקרופון ונסי שוב.</p>
 <p>אפשר גם להקליט ביישום ״מקליט קול״ של Windows ולבחור כאן את הקובץ ששמרת.</p></div></details>
-<footer><bdi>StudyBuddy Recorder 1.1</bdi> · המקליט עצמאי ואינו מגיש מטלות. שמרי את הקבצים הרצויים לפני סגירת החלון. הטקסט וההקלטות יימחקו בסגירה.</footer>
+<footer><bdi>StudyBuddy Recorder 1.2</bdi> · המקליט עצמאי ואינו מגיש מטלות. שמרי את הקבצים הרצויים לפני סגירת החלון. הטקסט וההקלטות יימחקו בסגירה.</footer>
 </main><div role="tooltip" id="tip" hidden></div>
 <script>
 'use strict';
@@ -780,12 +785,13 @@ function firstLine(v) {
   return first.length<=118?first:first.slice(0,118).replace(/\s+\S*$/,'')+'.';
 }
 
-// Runs inside a dedicated, network-disabled worker. All model inputs arrive
+// Runs in a network-disabled sandbox. All model inputs arrive
 // from local memory. The runtime has no file system or microphone permission.
-function localVoice() {
+function localVoice(channel=self,mode='thread',format='blob') {
   let stage='module';
-  const tell=(kind,extra={})=>self.postMessage({kind,...extra});
+  const tell=(kind,extra={})=>channel.postMessage({kind,...extra});
   function urlFor(source) {
+    if(format==='data')return 'data:text/javascript;charset=utf-8,'+encodeURIComponent(source).replace(/'/g,'%27');
     return URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
   }
   async function initialize(files,state) {
@@ -820,7 +826,7 @@ function localVoice() {
       hebrew=await HebrewG2P.create(state.hebrew);
       state.hebrew=null;
     }
-    for(const url of deps.values())URL.revokeObjectURL(url);
+    for(const url of deps.values())if(url.startsWith('blob:'))URL.revokeObjectURL(url);
     return {machine,hebrew};
   }
   async function run({files,state,voice,lines}){
@@ -830,7 +836,7 @@ function localVoice() {
     const id=await machine.cloneVoice(voice,10);
     voice.fill(0);
     stage='stream';
-    let n=0,peak=0;
+    let n=0,peak=0,yieldTime=0;
     const blocks=[];
     for(let i=0;i<lines.length;i++){
       const {words,he}=lines[i];
@@ -840,6 +846,10 @@ function localVoice() {
       let report=-1;
       for await(const data of machine.stream({voice:id,text:sentence,phonemes:he})){
         if(!data?.length)continue;
+        if(mode==='local' && performance.now()-yieldTime>100){
+          await new Promise(ok=>setTimeout(ok,0));
+          yieldTime=performance.now();
+        }
         for(let k=0;k<data.length;k++)peak=Math.max(peak,Math.abs(data[k]));
         n+=data.length;
         if(n>24000*360)throw Error('tooLong');
@@ -855,105 +865,174 @@ function localVoice() {
         n+=gap.length;blocks.push(gap);
       }
     }
-    id.fill(0);
+    id?.fill?.(0);
     if(n<3000||!Number.isFinite(peak)||peak<.001)throw Error('empty');
     const signal=new Float32Array(n);
     const scale=Math.min(4,.88/peak);
     let ptr=0;
     for(const block of blocks)for(let i=0;i<block.length;i++)signal[ptr++]=block[i]*scale;
-    self.postMessage({kind:'result',signal},[signal.buffer]);
+    channel.postMessage({kind:'result',signal},[signal.buffer]);
   }
-  self.onmessage=ev=>{
-    self.onmessage=null;
+  channel.onmessage=ev=>{
+    channel.onmessage=null;
     run(ev.data).catch(e=>tell('failed',{reason:e.message==='tooLong'?'tooLong':stage}));
   };
-  tell('engineReady');
+  tell('engineReady',{mode,format});
 }
-function sealedFrame(source) {
+
+// Boot with a synthetic eight-byte WebAssembly header and an empty test
+// module. No recording, text, remote call or large download is needed here.
+async function checkRuntime(start,port,mode) {
+  try{
+    await WebAssembly.compile(Uint8Array.of(0,97,115,109,1,0,0,0));
+  }catch{port.postMessage({kind:'unavailable',reason:'wasm'});return}
+  let url;
+  try {
+    url=URL.createObjectURL(new Blob(['export default 42'],{type:'text/javascript'}));
+    if((await import(url)).default!==42)throw Error();
+    start(port,mode,'blob');
+    return;
+  }catch{}finally{if(url)URL.revokeObjectURL(url)}
+  try{
+    if((await import('data:text/javascript,export%20default%2042')).default!==42)throw Error();
+    start(port,mode,'data');
+  }catch{port.postMessage({kind:'unavailable',reason:'modules'})}
+}
+function voiceBridge(test,start) {
+  function activate(event) {
+    if(event.source!==parent||!['autoVoice','safeVoice'].includes(event.data)||event.ports.length!==1)return;
+    window.removeEventListener('message',activate);
+    const port=event.ports[0];
+    let thread,url,timer,phase='opening';
+    function cleanUrl() {
+      clearTimeout(timer);
+      if(url){URL.revokeObjectURL(url);url=null}
+    }
+    function stopThread(){
+      cleanUrl();
+      if(thread){
+        thread.onerror=thread.onmessageerror=thread.onmessage=null;
+        thread.terminate();thread=null;
+      }
+    }
+    function local() {
+      if(phase!=='opening')return;
+      phase='local';stopThread();
+      // Same opaque origin and network-denying CSP, now without any Worker.
+      test(start,port,'local').catch(()=>port.postMessage({kind:'unavailable',reason:'sandbox'}));
+    }
+    function failed(e){
+      e?.preventDefault?.();
+      if(phase==='opening')return local();
+      if(phase!=='thread')return;
+      stopThread();
+      port.postMessage({kind:'failed',reason:'interrupted'});
+    }
+    window.addEventListener('pagehide',()=>{phase='closed';stopThread();port.close()});
+    if(event.data==='safeVoice'||typeof Worker!=='function')return local();
+    try{
+      const src='('+test.toString()+')('+start.toString()+',self,"thread");';
+      url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+      // Classic dedicated workers support import() in Chromium. Module
+      // workers can be denied on local file URLs and in isolated frames.
+      thread=new Worker(url);
+      thread.onerror=thread.onmessageerror=failed;
+      thread.onmessage=({data})=>{
+        if(phase==='opening'){
+          if(data?.kind!=='engineReady')return local();
+          phase='thread';cleanUrl();
+          port.onmessage=({data})=>{
+            if(data?.stop){phase='closed';stopThread();port.close();return}
+            try{thread.postMessage(data,[data.voice.buffer,...Object.values(data.state)])}
+            catch{failed()}
+          };
+        }
+        if(phase==='thread')port.postMessage(data,data.kind==='result'?[data.signal.buffer]:[]);
+      };
+      timer=setTimeout(local,4000);
+    }catch{local()}
+  }
+  window.addEventListener('message',activate);
+}
+function sealedFrame() {
   const frame=document.createElement('iframe');
   frame.hidden=true;
   frame.title='עיבוד קול פרטי';
   frame.setAttribute('sandbox','allow-scripts');
-  const policy="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; connect-src 'none'; worker-src blob:; base-uri 'none'; form-action 'none'";
-  // Only an opaque-origin sandbox receives the model program. A one-use
-  // message port, never URL parameters, connects it to the recorder.
-  function bridge() {
-    window.addEventListener('message',event=>{
-      if(event.source!==parent||event.data!=='audioWorker'||event.ports.length!==1)return;
-      const port=event.ports[0];
-      let worker;
-      const error=()=>port.postMessage({kind:'failed',reason:'worker'});
-      try{
-        const url=URL.createObjectURL(new Blob([document.getElementById('code').textContent],{type:'text/javascript'}));
-        worker=new Worker(url,{type:'module'});
-        worker.onerror=worker.onmessageerror=error;
-        window.addEventListener('pagehide',()=>worker.terminate());
-        worker.onmessage=event=>{
-          const data=event.data;
-          if(data.kind==='engineReady')URL.revokeObjectURL(url);
-          port.postMessage(data,data.kind==='result'?[data.signal.buffer]:[]);
-        };
-        port.onmessage=event=>{
-          if(event.data?.stop){worker.terminate();port.close();return}
-          const data=event.data;
-          try{worker.postMessage(data,[data.voice.buffer,...Object.values(data.state)])}catch{error()}
-        };
-      }catch{error()}
-    },{once:true});
-  }
-  const close='<'+'/script>';
-  frame.srcdoc='<!doctype html><meta http-equiv="Content-Security-Policy" content="'+policy+'"><script type="text/plain" id="code">'+source+close+'<'+'script>('+bridge.toString()+')()'+close;
+  frame.setAttribute('allow',"microphone 'none'; camera 'none'; geolocation 'none'");
+  const policy="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: data:; connect-src 'none'; worker-src blob:; base-uri 'none'; form-action 'none'; frame-src 'none'";
+  const program='('+voiceBridge.toString()+')('+checkRuntime.toString()+','+localVoice.toString()+');';
+  frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"><'+'script>'+program+'<'+'/script>';
   return frame;
 }
-function processHere(bundle,voice,lines,signal,status) {
+function openSpeech(signal,compat=false){
   return new Promise((resolve,reject)=>{
-    const channel=new MessageChannel();
-    const frame=sealedFrame('('+localVoice.toString()+')()');
-    let timeout,settled=false,sent=false;
-    const expire=ms=>{clearTimeout(timeout);timeout=setTimeout(()=>finish(Error('timer')),ms)};
-    const end=()=>finish(Error('aborted'));
-    function finish(error,samples) {
-      if(settled)return;
-      settled=true;
-      clearTimeout(timeout);signal.removeEventListener('abort',end);
-      try{channel.port1.postMessage({stop:true});channel.port1.close()}catch{}
+    const {port1,port2}=new MessageChannel();
+    const frame=sealedFrame();
+    let timer,ready=false,closed=false,started=false,refuse,accept,report;
+    function expire(ms,code) {clearTimeout(timer);timer=setTimeout(()=>close(Error(code)),ms)}
+    const abort=()=>close(Error('aborted'));
+    function close(err){
+      if(closed)return;
+      closed=true;
+      clearTimeout(timer);
+      signal.removeEventListener('abort',abort);
+      try{port1.postMessage({stop:true});port1.close()}catch{}
       frame.remove();
-      if(error)reject(error);else resolve(samples);
+      if(err){
+        if(!ready)reject(err);
+        else if(refuse)refuse(err);
+      }
     }
-    if(signal.aborted)return end();
-    signal.addEventListener('abort',end,{once:true});
-    channel.port1.onmessageerror=()=>finish(Error('worker'));
-    channel.port1.onmessage=({data})=>{
-      if(settled)return;
-      expire(125000);
-      if(data.kind==='engineReady'&&!sent) {
-        sent=true;
-        try{channel.port1.postMessage({...bundle,voice,lines},[voice.buffer,...Object.values(bundle.state)])}
-        catch{finish(Error('memory'))}
+    function run(bundle,voice,lines,status) {
+      return new Promise((ok,no)=>{
+        if(closed||started||signal.aborted){no(Error(signal.aborted?'aborted':'interrupted'));return}
+        started=true;accept=ok;refuse=no;report=status;
+        expire(125000,'timer');
+        try{port1.postMessage({...bundle,voice,lines},[voice.buffer,...Object.values(bundle.state)])}
+        catch{close(Error('memory'))}
+      });
+    }
+    if(signal.aborted)return abort();
+    signal.addEventListener('abort',abort,{once:true});
+    port1.onmessageerror=()=>close(Error('interrupted'));
+    port1.onmessage=({data})=>{
+      if(closed||!data)return;
+      if(data.kind==='failed'||data.kind==='unavailable')return close(Error(data.reason));
+      if(!ready){
+        if(data.kind!=='engineReady')return;
+        clearTimeout(timer);ready=true;
+        resolve({mode:data.mode,format:data.format,run,close});
         return;
       }
-      if(data.kind==='failed')return finish(Error(data.reason));
+      if(!started)return;
+      expire(125000,'timer');
       if(data.kind==='result'){
-        if(!(data.signal instanceof Float32Array)||data.signal.length>8640000||data.signal.length<3000)return finish(Error('stream'));
-        return finish(null,data.signal);
+        if(!(data.signal instanceof Float32Array)||data.signal.length>8640000||data.signal.length<3000)return close(Error('stream'));
+        close();accept(data.signal);return;
       }
       if(data.kind==='chunk'){
         const index=Number(data.index),count=Number(data.count),secs=Number(data.secs);
-        status('יוצרת קול · קטע '+index+' מתוך '+count+' · '+secondsLabel(secs)+' מוכנות',Math.floor((index-1)*100/count));
+        if(!(index>0&&index<=count&&count<=100&&secs>=0&&secs<=360))return;
+        report('יוצרת קול · קטע '+index+' מתוך '+count+' · '+secondsLabel(secs)+' מוכנות',Math.floor((index-1)*100/count));
         return;
       }
       const label=({model:'מכינה את מודל הקול',reader:'מכינה את קורא הדגימה',condition:'מזהה את מאפייני הקול בדגימה',hebrew:'מכינה הגייה בעברית'})[data.kind];
-      if(label)status(label+'…');
+      if(typeof label==='string')report(label+'…');
     };
     frame.onload=()=>{
-      try{if(!settled)frame.contentWindow.postMessage('audioWorker','*',[channel.port2])}
-      catch{finish(Error('worker'))}
+      try{if(!closed)frame.contentWindow.postMessage(compat?'safeVoice':'autoVoice','*',[port2])}
+      catch{close(Error('sandbox'))}
     };
-    expire(20000);
+    frame.onerror=()=>close(Error('sandbox'));
+    expire(14000,'sandbox');
     document.body.append(frame);
   });
 }
-
+async function processHere(bundle,voice,lines,signal,status,engine){
+  if(signal.aborted)throw Error('aborted');
+  return engine.run(bundle,voice,lines,status);
+}
 let generation=null;
 function aiWarning(msg='') {
   byId('aiError').hidden=!msg;
@@ -966,7 +1045,10 @@ const errorsAI={
   network:'הורדת קובצי הקול נקטעה. התחברי לרשת יציבה ונסי שוב. קבצים שכבר נשמרו ייבדקו מחדש.',
   integrity:'הקובץ שהתקבל לא עבר בדיקת תקינות. נסי ברשת אחרת.',
   library:'הדפדפן לא קיבל קובץ תוכנה תקין. בדקי אם הרשת חוסמת את jsDelivr או את unpkg.',
-  worker:'הדפדפן לא הצליח לפתוח את סביבת ההפקה המקומית. פתחי את הקובץ ישירות ב־Chrome או Edge עדכני.',
+  sandbox:'הדפדפן חסם את חלון העיבוד המקומי. פתחי את קובץ ה־HTML מתוך תיקיית ההורדות בדפדפן מלא, מחוץ לתצוגה מקדימה.',
+  wasm:'המחשב לא אפשר הפעלת WebAssembly. נסי דפדפן עדכני במחשב אישי. הקלטה רגילה ושמירת WAV עדיין זמינות.',
+  modules:'הדפדפן לא אפשר טעינת רכיבי קול מקומיים. נסי דפדפן עדכני במחשב אישי. לא נשלחה דגימה לרשת.',
+  interrupted:'עיבוד הקול נעצר. מצב תאימות סומן עבורך. אפשר לסמן שוב את אישור השימוש בדגימה ולבדוק משפט אחד.',
   module:'לא ניתן להפעיל את תוכנת הקול בדפדפן. עדכני את הדפדפן וסגרי לשוניות כבדות.',
   model:'המודל לא נטען. ודאי שיש מספיק זיכרון פנוי. אפשר למחוק את קובצי המודל למטה ולנסות שוב.',
   memory:'אין די זיכרון לעיבוד. סגרי לשוניות כבדות ונסי שוב.',
@@ -983,6 +1065,28 @@ function aiMessage(text,n) {
   if(!Number.isFinite(n))widget.removeAttribute('value');else widget.value=n;
   if(text!==byId('aiStatus').textContent)byId('aiStatus').textContent=text;
 }
+function markCompatibility(engine) {
+  const local=engine.mode==='local';
+  if(local)byId('forceLocal').checked=true;
+  byId('probeResult').textContent=local?'בדיקת ההפעלה עברה במצב תאימות.':'בדיקת ההפעלה עברה בהצלחה.';
+}
+byId('speechProbe').onclick=async()=>{
+  if(activeAI||busy)return;
+  const job=new AbortController();
+  const output=byId('probeResult');
+  aiWarning();aiMessage('');
+  output.textContent='בודקת הפעלה במחשב, ללא הורדה…';
+  lock('check');
+  try{
+    const engine=await openSpeech(job.signal,byId('forceLocal').checked);
+    markCompatibility(engine);
+    engine.close();
+  }catch(e){
+    output.textContent='הבדיקה נעצרה.';
+    const code=Object.hasOwn(errorsAI,e.message)?e.message:'sandbox';
+    aiWarning(errorsAI[code]+' ('+code+')');
+  }finally{job.abort();lock('')}
+};
 byId('editWords').onclick=()=>{byId('script').open=true;byId('words').focus()};
 function refreshPractice() {
   for (const id of ['tryAI','makeAI']) {
@@ -1053,12 +1157,17 @@ async function practice(short) {
   generation=job;hush();activeAI=true;
   byId('consent').checked=false;
   lock('');
-  tell('מכינה את רכיבי הקול…');
+  let engine;
+  tell('בודקת את הפעלת המנוע לפני הורדת הקבצים…');
   try{
+    engine=await openSpeech(job.signal,byId('forceLocal').checked);
+    if(!fresh())return;
+    markCompatibility(engine);
+    tell('מכינה את רכיבי הקול…');
     const pack=await publicPackage(lines.some(l=>l.he),job.signal,tell);
     if(!fresh())return;
     tell('פותחת את מנוע התרגול במחשב…');
-    const pcm=await processHere(pack,activePick.pcm.slice(),lines,job.signal,tell);
+    const pcm=await processHere(pack,activePick.pcm.slice(),lines,job.signal,tell,engine);
     if(!fresh()){pcm.fill(0);return}
     const t=keep({pcm,ai:true,unsaved:true});
     tell('התרגול מוכן. נגן חדש וכפתור שמירה נוספו למעלה.');
@@ -1066,11 +1175,12 @@ async function practice(short) {
   }catch(e){
     if(fresh()){
       const reason=Object.hasOwn(errorsAI,e.message)?e.message:'device';
+      if(reason==='interrupted')byId('forceLocal').checked=true;
       const last=byId('aiStatus').textContent;
       aiMessage(last?'השלב האחרון · '+last:'');
       aiWarning(errorsAI[reason]+' ('+reason+')');
     }
-  }finally{if(fresh()){generation=null;activeAI=false;lock('')}}
+  }finally{engine?.close();if(fresh()){generation=null;activeAI=false;lock('')}}
 }
 byId('tryAI').onclick=()=>practice(true);
 byId('makeAI').onclick=()=>practice(false);
